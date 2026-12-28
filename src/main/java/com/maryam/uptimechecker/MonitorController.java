@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 @RestController
 @RequestMapping("/monitors")
@@ -15,7 +18,7 @@ public class MonitorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Monitor create(@RequestBody NewMonitor request) {
+    public Monitor create(@Valid @RequestBody NewMonitor request) {
         Monitor monitor = new Monitor(nextId.getAndIncrement(), request.url());
         monitors.add(monitor);
         return monitor;
@@ -26,6 +29,9 @@ public class MonitorController {
         return monitors;
     }
 
-    public record NewMonitor(String url) {
-    }
+    public record NewMonitor(
+        @NotBlank
+        @Pattern(regexp = "https?://.+", message = "must start with http:// or https://")
+        String url) {
+}
 }
